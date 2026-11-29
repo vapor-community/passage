@@ -135,6 +135,22 @@ Passage is designed for flexibility through:
 - **Stylable Default Views** - Default Leaf views with different styles and themes
 - **Lifecycle Hooks** - Inject async pre/post callbacks around authentication flows; throw from `will*` hooks to gate flows on custom policy, or from `willIssueCredential` to roll a sign-in back inside the store transaction
 
+### Passwordless setup
+
+Password routes are on by default. To run a passwordless app (magic links only), set the password-related options to `nil`:
+
+```swift
+let configuration = try Passage.Configuration(
+    origin: URL(string: "https://example.com")!,
+    routes: .init(register: nil, login: nil),
+    restoration: .init(email: nil, phone: nil),
+    passwordless: .init(emailMagicLink: .email()),
+    // ...
+)
+```
+
+This removes `register`, `login`, and every password reset route (request, verify, resend, and their views) regardless of which delivery services are configured. Magic link, logout, refresh token, token exchange, current user, and verification routes remain.
+
 ## Services to Implement
 
 Passage exposes six service protocols for pluggable backends. Only `Store` is required; every other service is optional and unlocks a related feature when provided. Each section below links to [DEVELOPER_NOTES.md](./DEVELOPER_NOTES.md) for protocol signatures, sub-protocol breakdowns, invariants, and integration recipes.

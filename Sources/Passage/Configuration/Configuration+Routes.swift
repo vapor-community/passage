@@ -56,8 +56,8 @@ public extension Passage.Configuration {
         }
 
         let group: [PathComponent]
-        let register: Register
-        let login: Login
+        let register: Register?
+        let login: Login?
         let logout: Logout
         let refreshToken: RefreshToken
         let exchangeCode: ExchangeCode
@@ -65,8 +65,8 @@ public extension Passage.Configuration {
 
         private init(
             group: [PathComponent],
-            register: Register,
-            login: Login,
+            register: Register?,
+            login: Login?,
             logout: Logout,
             refreshToken: RefreshToken,
             exchangeCode: ExchangeCode,
@@ -83,8 +83,8 @@ public extension Passage.Configuration {
 
         public init(
             group: PathComponent...,
-            register: Register         = .default,
-            login: Login               = .default,
+            register: Register?        = .default,
+            login: Login?              = .default,
             logout: Logout             = .default,
             refreshToken: RefreshToken = .default,
             exchangeCode: ExchangeCode = .default,
@@ -102,8 +102,8 @@ public extension Passage.Configuration {
         }
 
         public init(
-            register: Register         = .default,
-            login: Login               = .default,
+            register: Register?        = .default,
+            login: Login?              = .default,
             logout: Logout             = .default,
             refreshToken: RefreshToken = .default,
             exchangeCode: ExchangeCode = .default,

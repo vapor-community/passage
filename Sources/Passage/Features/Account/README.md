@@ -26,8 +26,8 @@ Passage.Configuration(
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `routes.group` | `[PathComponent]` | `["auth"]` | Base path for all auth routes |
-| `routes.register` | `Register` | `"register"` | Registration endpoint path |
-| `routes.login` | `Login` | `"login"` | Login endpoint path |
+| `routes.register` | `Register?` | `"register"` | Registration endpoint path; `nil` disables registration |
+| `routes.login` | `Login?` | `"login"` | Login endpoint path; `nil` disables password login |
 | `routes.logout` | `Logout` | `"logout"` | Logout endpoint path |
 | `routes.currentUser` | `CurrentUser` | `"me"` | Current user endpoint path |
 | `routes.currentUser.shouldBypassGroup` | `Bool` | `true` | Register outside auth group (e.g., `/me` instead of `/auth/me`) |

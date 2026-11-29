@@ -8,14 +8,14 @@ public extension Passage.Configuration {
     struct Restoration: Sendable {
 
         let preferredDelivery: Passage.DeliveryType
-        let email: Email
-        let phone: Phone
+        let email: Email?
+        let phone: Phone?
         let useQueues: Bool
 
         public init(
             preferredDelivery: Passage.DeliveryType = .email,
-            email: Email = .init(),
-            phone: Phone = .init(),
+            email: Email? = .init(),
+            phone: Phone? = .init(),
             useQueues: Bool = false
         ) {
             self.preferredDelivery = preferredDelivery
@@ -103,13 +103,15 @@ public extension Passage.Configuration.Restoration.Email {
 
 extension Passage.Configuration {
 
-    var emailPasswordResetURL: URL {
-        origin.appending(path: (routes.group + restoration.email.routes.verify.path).string)
+    var emailPasswordResetURL: URL? {
+        restoration.email.map {
+            origin.appending(path: (routes.group + $0.routes.verify.path).string)
+        }
     }
 
     /// Constructs the email password reset link URL with the given code and email as query parameters.
-    func emailPasswordResetLinkURL(code: String, email: String) -> URL {
-        return emailPasswordResetURL.appending(queryItems: [
+    func emailPasswordResetLinkURL(code: String, email: String) -> URL? {
+        return emailPasswordResetURL?.appending(queryItems: [
             URLQueryItem(name: "code", value: code),
             URLQueryItem(name: "email", value: email)
         ])
@@ -192,8 +194,10 @@ public extension Passage.Configuration.Restoration.Phone {
 
 extension Passage.Configuration {
 
-    var phonePasswordResetURL: URL {
-        origin.appending(path: (routes.group + restoration.phone.routes.verify.path).string)
+    var phonePasswordResetURL: URL? {
+        restoration.phone.map {
+            origin.appending(path: (routes.group + $0.routes.verify.path).string)
+        }
     }
 
 }

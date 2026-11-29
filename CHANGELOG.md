@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `Passage.Configuration.Tokens.RefreshToken.Concurrency` enum to control how many concurrent refresh-token sessions a user may hold: `.unlimited` (any number, default), `.single` (one per user), `.limit(n)` (up to `n` most recently active).
 - `Passage.TokenStore.revokeRefreshTokens(for:keepingNewestSessions:) -> [UUID]` — enforces concurrency policy by revoking all but the `n` most recently active sessions; a session's recency is decided by the creation time of its newest live token.
+- `routes: .init(register: nil, login: nil)` and `restoration: .init(email: nil, phone: nil)` turn off the password register/login routes and the password reset routes (including their views) independently of delivery services, so passwordless apps no longer expose them (#91).
 
 ### Changed
 
@@ -22,10 +23,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `issue(for:sessionId:revokeExisting:origin:)` becomes `issue(for:sessionId:origin:)`. Concurrency is controlled via `tokens.refreshToken.concurrency` configuration instead.
 - `PassageContext.login(_:origin:via:sessionId:revokeExisting:)` becomes `login(_:origin:via:sessionId:)`.
 - `Passage.Configuration.Passwordless.revokeExistingTokens` removed; session concurrency is now configured on `tokens.refreshToken.concurrency`.
+- `Passage.Configuration.Routes.register` / `login` and `Passage.Configuration.Restoration.email` / `phone` are now optional (`nil` disables the routes). Apps that read these properties must unwrap them. `emailPasswordResetURL`, `phonePasswordResetURL`, and `emailPasswordResetLinkURL(code:email:)` now return `URL?`.
 - Required implementor changes:
   - **passage-fluent** — `TokenStore.revokeRefreshTokens(for:keepingNewestSessions:)` must be implemented by ordering refresh-token rows within each session by `created_at` (most recent first) and revoking all but the first `count` sessions.
   - **custom stores** — implement the new method by persisting a creation timestamp on each refresh-token row and ordering sessions by their newest row's creation time.
   - **passage-imperial**, **passage-mailgun** — unaffected.
+  - Optional register/login/restoration config (#91) — no protocol changes; **passage-fluent**, **passage-imperial**, **passage-mailgun** and **custom stores** are unaffected.
 
 ## [0.6.0] - 2026-08-28
 

@@ -11,11 +11,26 @@ extension Passage.Account {
         let routes: Passage.Configuration.Routes
 
         func boot(routes builder: any RoutesBuilder) throws {
-            let grouped = routes.group.isEmpty ? builder : builder.grouped(routes.group)
-            grouped.post(routes.register.path, use: self.register)
-            grouped
-                .grouped(LoginThrottleMiddleware())
-                .post(routes.login.path, use: self.login)
+            let grouped = routes.group.isEmpty
+                ? builder
+                : builder.grouped(routes.group)
+
+            if let register = routes.register {
+                let path = routes.group + register.path
+                grouped
+                    .post(register.path) { req in
+                        try await self.register(req, at: path)
+                    }
+            }
+
+            if let login = routes.login {
+                let path = routes.group + login.path
+                grouped
+                    .grouped(LoginThrottleMiddleware())
+                    .post(login.path) { req in
+                        try await self.login(req, at: path)
+                    }
+            }
 
             grouped
                 .grouped(PassageSessionAuthenticator())
@@ -36,7 +51,7 @@ extension Passage.Account {
 
 extension Passage.Account.RouteCollection {
 
-    fileprivate func register(_ req: Request) async throws -> Response {
+    fileprivate func register(_ req: Request, at path: [PathComponent]) async throws -> Response {
         do {
             let form = try req.decodeContentAsFormOfType(req.contracts.registerForm)
             try await req.account.register(form: form)
@@ -47,7 +62,7 @@ extension Passage.Account.RouteCollection {
 
             return req.views.handleRegisterFormSuccess(
                 of: view,
-                at: routes.group + routes.register.path,
+                at: path,
             )
 
         } catch {
@@ -57,7 +72,7 @@ extension Passage.Account.RouteCollection {
 
             return req.views.handleRegisterFormFailure(
                 of: view,
-                at: routes.group + routes.register.path,
+                at: path,
                 with: error
             )
         }
@@ -68,7 +83,7 @@ extension Passage.Account.RouteCollection {
 
 extension Passage.Account.RouteCollection {
 
-    fileprivate func login(_ req: Request) async throws -> Response {
+    fileprivate func login(_ req: Request, at path: [PathComponent]) async throws -> Response {
         do {
             let form = try req.decodeContentAsFormOfType(req.contracts.loginForm)
             let user = try await req.account.login(form: form)
@@ -88,7 +103,7 @@ extension Passage.Account.RouteCollection {
 
             return req.views.handleLoginFormSuccess(
                 of: view,
-                at: routes.group + routes.login.path,
+                at: path,
             )
         } catch {
             guard req.isFormSubmission, req.isWaitingForHTML, let view = req.configuration.views.login else {
@@ -97,7 +112,7 @@ extension Passage.Account.RouteCollection {
 
             return req.views.handleLoginFormFailure(
                 of: view,
-                at: routes.group + routes.login.path,
+                at: path,
                 with: error
             )
         }
