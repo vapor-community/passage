@@ -227,31 +227,77 @@ struct `Password Routes Integration Tests` {
 
     // MARK: - Service Guard
 
-    @Test
-    func `Requesting reset by email throws when email restoration is disabled`() async throws {
+    private func expectRestorationUnavailable(
+        restoration: Passage.Configuration.Restoration,
+        user identifier: Identifier? = nil,
+        _ action: @escaping @Sendable (Request) async throws -> Void
+    ) async throws {
         try await withApp(configure: { app in
-            try await configure(app, restoration: .init(email: nil))
+            try await configure(app, restoration: restoration)
         }) { app in
-            let store = app.passage.storage.services.store
-            let hash = try await app.password.async.hash("password123")
-            _ = try await store.users.create(
-                identifier: .email("user@example.com"),
-                with: Credential.password(hash)
-            )
+            if let identifier {
+                let hash = try await app.password.async.hash("password123")
+                _ = try await app.passage.storage.services.store.users.create(
+                    identifier: identifier,
+                    with: Credential.password(hash)
+                )
+            }
 
-            app.get("test", "reset") { req async throws -> String in
+            app.get("test", "restoration") { req async throws -> String in
                 do {
-                    try await req.restoration.requestReset(for: .email("user@example.com"))
-                    return "sent"
+                    try await action(req)
+                    return "completed"
                 } catch AuthenticationError.restorationDeliveryNotAvailable {
                     return "unavailable"
                 }
             }
 
-            try await app.testing().test(.GET, "/test/reset", afterResponse: { res in
+            try await app.testing().test(.GET, "/test/restoration", afterResponse: { res in
                 #expect(res.status == .ok)
                 #expect(res.body.string == "unavailable")
             })
+        }
+    }
+
+    @Test
+    func `Requesting reset by email throws when email restoration is disabled`() async throws {
+        try await expectRestorationUnavailable(
+            restoration: .init(email: nil),
+            user: .email("user@example.com")
+        ) { req in
+            try await req.restoration.requestReset(for: .email("user@example.com"))
+        }
+    }
+
+    @Test
+    func `Requesting reset by phone throws when phone restoration is disabled`() async throws {
+        try await expectRestorationUnavailable(
+            restoration: .init(phone: nil),
+            user: .phone("+15555550100")
+        ) { req in
+            try await req.restoration.requestReset(for: .phone("+15555550100"))
+        }
+    }
+
+    @Test
+    func `Verifying reset by email throws when email restoration is disabled`() async throws {
+        try await expectRestorationUnavailable(restoration: .init(email: nil)) { req in
+            try await req.restoration.verifyReset(form: Passage.DefaultEmailPasswordResetVerifyForm(
+                email: "user@example.com",
+                code: "123456",
+                newPassword: "newpassword123"
+            ))
+        }
+    }
+
+    @Test
+    func `Verifying reset by phone throws when phone restoration is disabled`() async throws {
+        try await expectRestorationUnavailable(restoration: .init(phone: nil)) { req in
+            try await req.restoration.verifyReset(form: Passage.DefaultPhonePasswordResetVerifyForm(
+                phone: "+15555550100",
+                code: "123456",
+                newPassword: "newpassword123"
+            ))
         }
     }
 }

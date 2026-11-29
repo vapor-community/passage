@@ -145,7 +145,8 @@ extension Passage.Restoration {
         try await dispatchEmailDelivery(
             email: email,
             code: code,
-            userId: try user.requiredIdAsString
+            userId: try user.requiredIdAsString,
+            channel: emailConfig
         )
     }
 
@@ -270,10 +271,13 @@ extension Passage.Restoration {
 
     // MARK: - Dispatch Methods
 
-    private func dispatchEmailDelivery(email: String, code: String, userId: String) async throws {
-        guard let resetURL = request.configuration.emailPasswordResetLinkURL(code: code, email: email) else {
-            throw AuthenticationError.restorationDeliveryNotAvailable
-        }
+    private func dispatchEmailDelivery(
+        email: String,
+        code: String,
+        userId: String,
+        channel: Passage.Configuration.Restoration.Email
+    ) async throws {
+        let resetURL = request.configuration.emailPasswordResetLinkURL(for: channel, code: code, email: email)
 
         let payload = EmailPasswordResetCodePayload(
             email: email,

@@ -104,14 +104,16 @@ public extension Passage.Configuration.Restoration.Email {
 extension Passage.Configuration {
 
     var emailPasswordResetURL: URL? {
-        restoration.email.map {
-            origin.appending(path: (routes.group + $0.routes.verify.path).string)
-        }
+        restoration.email.map(emailPasswordResetURL(for:))
+    }
+
+    func emailPasswordResetURL(for channel: Restoration.Email) -> URL {
+        origin.appending(path: (routes.group + channel.routes.verify.path).string)
     }
 
     /// Constructs the email password reset link URL with the given code and email as query parameters.
-    func emailPasswordResetLinkURL(code: String, email: String) -> URL? {
-        return emailPasswordResetURL?.appending(queryItems: [
+    func emailPasswordResetLinkURL(for channel: Restoration.Email, code: String, email: String) -> URL {
+        return emailPasswordResetURL(for: channel).appending(queryItems: [
             URLQueryItem(name: "code", value: code),
             URLQueryItem(name: "email", value: email)
         ])

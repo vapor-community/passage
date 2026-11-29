@@ -241,10 +241,11 @@ struct `Passage Configuration Tests` {
             jwt: .init(jwks: .init(json: "{}"))
         )
 
-        let url = config.emailPasswordResetLinkURL(code: "123456", email: "test@example.com")
+        let channel = try #require(config.restoration.email)
+        let url = config.emailPasswordResetLinkURL(for: channel, code: "123456", email: "test@example.com")
 
-        #expect(url?.absoluteString.contains("code=123456") == true)
-        #expect(url?.absoluteString.contains("email=test@example.com") == true)
-        #expect(url?.absoluteString.hasPrefix("https://example.com/auth/password/reset/email/verify") == true)
+        #expect(url.absoluteString.contains("code=123456"))
+        #expect(url.absoluteString.contains("email=test@example.com"))
+        #expect(url.absoluteString.hasPrefix("https://example.com/auth/password/reset/email/verify"))
     }
 }
