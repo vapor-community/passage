@@ -12,8 +12,8 @@ struct `Account Route Collection Tests` {
         let routes = Passage.Configuration.Routes()
         let collection = Passage.Account.RouteCollection(routes: routes)
 
-        #expect(collection.routes.register.path.count == 1)
-        #expect(collection.routes.login.path.count == 1)
+        #expect(collection.routes.register?.path.count == 1)
+        #expect(collection.routes.login?.path.count == 1)
         #expect(collection.routes.logout.path.count == 1)
         #expect(collection.routes.currentUser.path.count == 1)
     }
@@ -28,9 +28,9 @@ struct `Account Route Collection Tests` {
         )
         let collection = Passage.Account.RouteCollection(routes: routes)
 
-        #expect(collection.routes.register.path.count == 1)
-        #expect(collection.routes.register.path[0] == PathComponent.constant("signup"))
-        #expect(collection.routes.login.path[0] == PathComponent.constant("signin"))
+        #expect(collection.routes.register?.path.count == 1)
+        #expect(collection.routes.register?.path[0] == PathComponent.constant("signup"))
+        #expect(collection.routes.login?.path[0] == PathComponent.constant("signin"))
         #expect(collection.routes.logout.path[0] == PathComponent.constant("signout"))
         #expect(collection.routes.currentUser.path.count == 2)
     }
@@ -103,8 +103,8 @@ struct `Account Route Collection Tests` {
         let collection = Passage.Account.RouteCollection(routes: routes)
 
         // Verify default paths match configuration defaults
-        #expect(collection.routes.register.path == [PathComponent.constant("register")])
-        #expect(collection.routes.login.path == [PathComponent.constant("login")])
+        #expect(collection.routes.register?.path == [PathComponent.constant("register")])
+        #expect(collection.routes.login?.path == [PathComponent.constant("login")])
         #expect(collection.routes.logout.path == [PathComponent.constant("logout")])
         #expect(collection.routes.currentUser.path == [PathComponent.constant("me")])
     }
@@ -119,8 +119,8 @@ struct `Account Route Collection Tests` {
         )
         let collection = Passage.Account.RouteCollection(routes: routes)
 
-        #expect(collection.routes.register.path.count == 2)
-        #expect(collection.routes.login.path.count == 2)
+        #expect(collection.routes.register?.path.count == 2)
+        #expect(collection.routes.login?.path.count == 2)
         #expect(collection.routes.logout.path.count == 2)
         #expect(collection.routes.currentUser.path.count == 2)
     }
@@ -137,8 +137,8 @@ struct `Account Route Collection Tests` {
         let collection = Passage.Account.RouteCollection(routes: routes)
 
         // Verify the collection preserves the exact route configuration
-        #expect(collection.routes.register.path == customRegister.path)
-        #expect(collection.routes.login.path == customLogin.path)
+        #expect(collection.routes.register?.path == customRegister.path)
+        #expect(collection.routes.login?.path == customLogin.path)
     }
 
     // MARK: - Multiple Instance Tests
@@ -167,8 +167,8 @@ struct `Account Route Collection Tests` {
         let collection1 = Passage.Account.RouteCollection(routes: routes1)
         let collection2 = Passage.Account.RouteCollection(routes: routes2)
 
-        #expect(collection1.routes.register.path[0] == PathComponent.constant("register1"))
-        #expect(collection2.routes.register.path[0] == PathComponent.constant("register2"))
+        #expect(collection1.routes.register?.path[0] == PathComponent.constant("register1"))
+        #expect(collection2.routes.register?.path[0] == PathComponent.constant("register2"))
     }
 
     // MARK: - Sendable Conformance Tests

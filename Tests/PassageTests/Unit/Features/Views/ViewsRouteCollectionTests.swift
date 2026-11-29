@@ -106,7 +106,7 @@ struct `Views Route Collection Tests` {
         )
 
         #expect(collection.config.register?.style == .minimalism)
-        #expect(collection.routes.register.path.count == 2)
+        #expect(collection.routes.register?.path.count == 2)
     }
 
     @Test
@@ -258,8 +258,8 @@ struct `Views Route Collection Tests` {
             passkey: nil
         )
 
-        #expect(collection.restoration.email.routes.request.path.count == 3)
-        #expect(collection.restoration.email.routes.verify.path.count == 3)
+        #expect(collection.restoration.email?.routes.request.path.count == 3)
+        #expect(collection.restoration.email?.routes.verify.path.count == 3)
     }
 
     @Test(arguments: [

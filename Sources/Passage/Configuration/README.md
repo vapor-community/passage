@@ -44,8 +44,8 @@ Default base path: `/auth`
 
 | Route | Default Path | Customization |
 |-------|--------------|---------------|
-| Register | `/auth/register` | `routes: .init(register: .init(path: "signup"))` |
-| Login | `/auth/login` | `routes: .init(login: .init(path: "signin"))` |
+| Register | `/auth/register` | `routes: .init(register: .init(path: "signup"))`, or `register: nil` to disable |
+| Login | `/auth/login` | `routes: .init(login: .init(path: "signin"))`, or `login: nil` to disable |
 | Logout | `/auth/logout` | `routes: .init(logout: .init(path: "signout"))` |
 | Refresh | `/auth/refresh-token` | `routes: .init(refreshToken: .init(path: "refresh"))` |
 | Exchange | `/auth/token/exchange` | `routes: .init(exchangeCode: .init(path: "exchange"))` |

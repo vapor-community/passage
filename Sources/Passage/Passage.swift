@@ -37,11 +37,12 @@ public struct Passage: Sendable {
                 config: configuration.verification.email,
                 group: configuration.routes.group
             ))
-            // Register email password reset routes if delivery is provided
-            try app.register(collection: Restoration.EmailRouteCollection(
-                routes: configuration.restoration.email.routes,
-                group: configuration.routes.group
-            ))
+            if let restorationEmail = configuration.restoration.email {
+                try app.register(collection: Restoration.EmailRouteCollection(
+                    routes: restorationEmail.routes,
+                    group: configuration.routes.group
+                ))
+            }
             // Register email magic link routes for passwordless authentication
             if let emailMagicLink = configuration.passwordless.emailMagicLink {
                 try app.register(collection: Passwordless.MagicLinkEmailRouteCollection(
@@ -57,11 +58,12 @@ public struct Passage: Sendable {
                 config: configuration.verification.phone,
                 groupPath: configuration.routes.group
             ))
-            // Register phone password reset routes if delivery is provided
-            try app.register(collection: Restoration.PhoneRouteCollection(
-                routes: configuration.restoration.phone.routes,
-                groupPath: configuration.routes.group
-            ))
+            if let restorationPhone = configuration.restoration.phone {
+                try app.register(collection: Restoration.PhoneRouteCollection(
+                    routes: restorationPhone.routes,
+                    groupPath: configuration.routes.group
+                ))
+            }
         }
 
         //

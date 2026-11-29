@@ -38,7 +38,7 @@ struct `Passage Configuration Tests` {
 
         #expect(config.routes.group.count == 2)
         #expect(config.routes.group[0].description == "api")
-        #expect(config.routes.register.path[0].description == "signup")
+        #expect(config.routes.register?.path[0].description == "signup")
     }
 
     @Test
@@ -86,7 +86,7 @@ struct `Passage Configuration Tests` {
         )
 
         #expect(config.restoration.preferredDelivery == .phone)
-        #expect(config.restoration.email.codeLength == 8)
+        #expect(config.restoration.email?.codeLength == 8)
         #expect(config.restoration.useQueues == true)
     }
 
@@ -228,10 +228,10 @@ struct `Passage Configuration Tests` {
         #expect(config.phoneVerificationURL.absoluteString == "https://example.com/auth/phone/verify")
 
         // Test email password reset URL
-        #expect(config.emailPasswordResetURL.absoluteString == "https://example.com/auth/password/reset/email/verify")
+        #expect(config.emailPasswordResetURL?.absoluteString == "https://example.com/auth/password/reset/email/verify")
 
         // Test phone password reset URL
-        #expect(config.phonePasswordResetURL.absoluteString == "https://example.com/auth/password/reset/phone/verify")
+        #expect(config.phonePasswordResetURL?.absoluteString == "https://example.com/auth/password/reset/phone/verify")
     }
 
     @Test
@@ -241,7 +241,8 @@ struct `Passage Configuration Tests` {
             jwt: .init(jwks: .init(json: "{}"))
         )
 
-        let url = config.emailPasswordResetLinkURL(code: "123456", email: "test@example.com")
+        let channel = try #require(config.restoration.email)
+        let url = config.emailPasswordResetLinkURL(for: channel, code: "123456", email: "test@example.com")
 
         #expect(url.absoluteString.contains("code=123456"))
         #expect(url.absoluteString.contains("email=test@example.com"))

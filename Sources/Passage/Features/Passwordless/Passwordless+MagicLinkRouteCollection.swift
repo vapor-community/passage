@@ -101,7 +101,7 @@ extension Passage.Passwordless.MagicLinkEmailRouteCollection {
                 of: view,
                 at: group + routes.verify.path,
                 with: error,
-                loginPath: req.configuration.routes.login.path
+                loginPath: req.configuration.routes.login?.path
             )
 
             return try await html.encodeResponse(for: req)

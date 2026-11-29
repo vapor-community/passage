@@ -79,7 +79,7 @@ struct `Exchange Code Configuration Tests` {
         )
 
         #expect(routes.exchangeCode.path == customExchangeCode.path)
-        #expect(routes.login.path == customLogin.path)
+        #expect(routes.login?.path == customLogin.path)
     }
 
     @Test

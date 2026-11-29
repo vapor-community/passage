@@ -42,6 +42,8 @@ Passage.Configuration(
 | `preferredDelivery` | `DeliveryType` | `.email` | Delivery channel to send reset code |
 | `useQueues` | `Bool` | `false` | Send codes via Vapor Queues (async) |
 
+Set `email: nil` or `phone: nil` to disable that channel entirely: its reset routes and views are not registered, regardless of whether the delivery service is configured.
+
 **Email Options:**
 
 | Option | Type | Default | Description |
@@ -103,7 +105,7 @@ Passage.Configuration(
 | POST | `/auth/password/reset/phone/verify` | Verify code and set new password |
 | POST | `/auth/password/reset/phone/resend` | Resend reset code |
 
-**Note:** Routes are only registered if the corresponding delivery service (email/phone) is configured.
+**Note:** Routes are only registered if the corresponding delivery service (email/phone) is configured and the channel is not disabled with `email: nil` / `phone: nil`.
 
 **Email Reset Link Format:**
 ```

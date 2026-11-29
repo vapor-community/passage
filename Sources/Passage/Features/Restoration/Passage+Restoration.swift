@@ -123,26 +123,30 @@ extension Passage.Restoration {
         guard emailDelivery != nil else {
             throw PassageError.emailDeliveryNotConfigured
         }
+        guard let emailConfig = config.email else {
+            throw AuthenticationError.restorationDeliveryNotAvailable
+        }
 
         // Invalidate existing codes
         try await store.restorationCodes.invalidatePasswordResetCodes(forEmail: email)
 
         // Generate and store code
-        let code = random.generateVerificationCode(length: config.email.codeLength)
+        let code = random.generateVerificationCode(length: emailConfig.codeLength)
         let hash = random.hashOpaqueToken(token: code)
 
         try await store.restorationCodes.createPasswordResetCode(
             for: user,
             email: email,
             codeHash: hash,
-            expiresAt: Date().addingTimeInterval(config.email.codeExpiration)
+            expiresAt: Date().addingTimeInterval(emailConfig.codeExpiration)
         )
 
         // Dispatch delivery (queue or sync)
         try await dispatchEmailDelivery(
             email: email,
             code: code,
-            userId: try user.requiredIdAsString
+            userId: try user.requiredIdAsString,
+            channel: emailConfig
         )
     }
 
@@ -150,19 +154,22 @@ extension Passage.Restoration {
         guard phoneDelivery != nil else {
             throw PassageError.phoneDeliveryNotConfigured
         }
+        guard let phoneConfig = config.phone else {
+            throw AuthenticationError.restorationDeliveryNotAvailable
+        }
 
         // Invalidate existing codes
         try await store.restorationCodes.invalidatePasswordResetCodes(forPhone: phone)
 
         // Generate and store code
-        let code = random.generateVerificationCode(length: config.phone.codeLength)
+        let code = random.generateVerificationCode(length: phoneConfig.codeLength)
         let hash = random.hashOpaqueToken(token: code)
 
         try await store.restorationCodes.createPasswordResetCode(
             for: user,
             phone: phone,
             codeHash: hash,
-            expiresAt: Date().addingTimeInterval(config.phone.codeExpiration)
+            expiresAt: Date().addingTimeInterval(phoneConfig.codeExpiration)
         )
 
         // Dispatch delivery (queue or sync)
@@ -193,6 +200,10 @@ extension Passage.Restoration {
         codeHash: String,
         newPasswordHash: String
     ) async throws {
+        guard let emailConfig = config.email else {
+            throw AuthenticationError.restorationDeliveryNotAvailable
+        }
+
         // Find the reset code
         guard let resetCode = try await store.restorationCodes.findPasswordResetCode(
             forEmail: email,
@@ -207,7 +218,7 @@ extension Passage.Restoration {
         }
 
         // Check max attempts
-        if !resetCode.isValid(maxAttempts: config.email.maxAttempts) {
+        if !resetCode.isValid(maxAttempts: emailConfig.maxAttempts) {
             throw AuthenticationError.restorationCodeMaxAttempts
         }
 
@@ -226,6 +237,10 @@ extension Passage.Restoration {
         codeHash: String,
         newPasswordHash: String
     ) async throws {
+        guard let phoneConfig = config.phone else {
+            throw AuthenticationError.restorationDeliveryNotAvailable
+        }
+
         // Find the reset code
         guard let resetCode = try await store.restorationCodes.findPasswordResetCode(
             forPhone: phone,
@@ -240,7 +255,7 @@ extension Passage.Restoration {
         }
 
         // Check max attempts
-        if !resetCode.isValid(maxAttempts: config.phone.maxAttempts) {
+        if !resetCode.isValid(maxAttempts: phoneConfig.maxAttempts) {
             throw AuthenticationError.restorationCodeMaxAttempts
         }
 
@@ -256,8 +271,13 @@ extension Passage.Restoration {
 
     // MARK: - Dispatch Methods
 
-    private func dispatchEmailDelivery(email: String, code: String, userId: String) async throws {
-        let resetURL = request.configuration.emailPasswordResetLinkURL(code: code, email: email)
+    private func dispatchEmailDelivery(
+        email: String,
+        code: String,
+        userId: String,
+        channel: Passage.Configuration.Restoration.Email
+    ) async throws {
+        let resetURL = request.configuration.emailPasswordResetLinkURL(for: channel, code: code, email: email)
 
         let payload = EmailPasswordResetCodePayload(
             email: email,

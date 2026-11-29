@@ -329,7 +329,7 @@ extension Passage.Views {
         of view: Passage.Configuration.Views.MagicLinkVerifyView,
         at path: [PathComponent],
         with error: any Error,
-        loginPath: [PathComponent]
+        loginPath: [PathComponent]?
     ) async throws -> View {
         guard let view = config.magicLinkVerify else {
             throw Abort(.notFound)
@@ -353,7 +353,7 @@ extension Passage.Views {
                 theme: view.theme.resolve(for: .light),
                 params: params.copyWith(
                     error: errorMessage,
-                    loginLink: "/\(loginPath.string)",
+                    loginLink: loginPath.map { "/\($0.string)" },
                 )
             )
         )

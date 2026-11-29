@@ -98,8 +98,8 @@ struct `Routes Configuration Tests` {
 
         #expect(routes.group.count == 1)
         #expect(routes.group[0].description == "auth")
-        #expect(routes.register.path[0].description == "register")
-        #expect(routes.login.path[0].description == "login")
+        #expect(routes.register?.path[0].description == "register")
+        #expect(routes.login?.path[0].description == "login")
         #expect(routes.logout.path[0].description == "logout")
         #expect(routes.refreshToken.path[0].description == "refresh-token")
         #expect(routes.currentUser.path[0].description == "me")
@@ -124,8 +124,8 @@ struct `Routes Configuration Tests` {
             currentUser: .init(path: "profile")
         )
 
-        #expect(routes.register.path[0].description == "signup")
-        #expect(routes.login.path[0].description == "signin")
+        #expect(routes.register?.path[0].description == "signup")
+        #expect(routes.login?.path[0].description == "signin")
         #expect(routes.logout.path[0].description == "signout")
         #expect(routes.refreshToken.path[0].description == "token")
         #expect(routes.refreshToken.path[1].description == "refresh")
@@ -143,8 +143,8 @@ struct `Routes Configuration Tests` {
         #expect(routes.group.count == 2)
         #expect(routes.group[0].description == "api")
         #expect(routes.group[1].description == "auth")
-        #expect(routes.register.path[0].description == "signup")
-        #expect(routes.login.path[0].description == "signin")
+        #expect(routes.register?.path[0].description == "signup")
+        #expect(routes.login?.path[0].description == "signin")
     }
 
     @Test

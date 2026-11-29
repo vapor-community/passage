@@ -152,8 +152,8 @@ struct `Restoration Configuration Tests` {
 
         #expect(restoration.preferredDelivery == .email)
         #expect(restoration.useQueues == false)
-        #expect(restoration.email.codeLength == 6)
-        #expect(restoration.phone.codeLength == 6)
+        #expect(restoration.email?.codeLength == 6)
+        #expect(restoration.phone?.codeLength == 6)
     }
 
     @Test
@@ -180,8 +180,8 @@ struct `Restoration Configuration Tests` {
         )
 
         #expect(restoration.preferredDelivery == .phone)
-        #expect(restoration.email.codeLength == 8)
-        #expect(restoration.phone.codeLength == 4)
+        #expect(restoration.email?.codeLength == 8)
+        #expect(restoration.phone?.codeLength == 4)
         #expect(restoration.useQueues == true)
     }
 
@@ -205,7 +205,7 @@ struct `Restoration Configuration Tests` {
 
         let url = config.emailPasswordResetURL
 
-        #expect(url.absoluteString == "https://example.com/auth/password/reset/email/verify")
+        #expect(url?.absoluteString == "https://example.com/auth/password/reset/email/verify")
     }
 
     @Test
@@ -215,7 +215,8 @@ struct `Restoration Configuration Tests` {
             jwt: .init(jwks: .init(json: "{}"))
         )
 
-        let url = config.emailPasswordResetLinkURL(code: "123456", email: "test@example.com")
+        let channel = try #require(config.restoration.email)
+        let url = config.emailPasswordResetLinkURL(for: channel, code: "123456", email: "test@example.com")
 
         #expect(url.absoluteString.contains("code=123456"))
         #expect(url.absoluteString.contains("email=test@example.com"))
@@ -231,7 +232,7 @@ struct `Restoration Configuration Tests` {
 
         let url = config.phonePasswordResetURL
 
-        #expect(url.absoluteString == "https://example.com/auth/password/reset/phone/verify")
+        #expect(url?.absoluteString == "https://example.com/auth/password/reset/phone/verify")
     }
 
     @Test
@@ -247,6 +248,6 @@ struct `Restoration Configuration Tests` {
 
         let url = config.emailPasswordResetURL
 
-        #expect(url.absoluteString == "https://example.com/api/reset")
+        #expect(url?.absoluteString == "https://example.com/api/reset")
     }
 }
